@@ -59,13 +59,13 @@ User Input → Gemini (Planner)
 
 ## 📸 Dashboard Preview
 
-![Dashboard](assets/dashboard.png)
+![Dashboard](frontend/AI%20Test%20Automation%20Dashboard.pdf)
 
 ---
 
 ## 📄 Sample Report
 
-[Download Report](assets/report.pdf)
+[Download Report](testresults/last-run.json)
 
 ---
 
