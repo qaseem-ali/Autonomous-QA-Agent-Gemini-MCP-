@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Test Automation Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --border-color: #30363d;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --accent-blue: #58a6ff;
+            --accent-green: #3fb950;
+            --accent-yellow: #d29922;
+            --accent-red: #f85149;
+            --accent-purple: #a371f7;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .input-group label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .url-input {
+            flex: 1;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 14px;
+            color: var(--text-primary);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+        }
+
+        .url-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .run-btn {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+            white-space: nowrap;
+        }
+
+        .run-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(88, 166, 255, 0.3);
+        }
+
+        .run-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .run-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Connection Status */
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 16px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-red);
+            transition: background-color 0.3s;
+        }
+
+        .status-dot.connected {
+            background: var(--accent-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Agent Grid */
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 1200px) {
+            .agents-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Agent Card */
+        .agent-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .agent-card.active {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 20px rgba(88, 166, 255, 0.1);
+        }
+
+        .agent-card.error {
+            border-color: var(--accent-red);
+        }
+
+        .agent-card.done {
+            border-color: var(--accent-green);
+        }
+
+        .agent-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .agent-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .agent-icon {
+            font-size: 20px;
+        }
+
+        .agent-name {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .agent-status {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-waiting {
+            background: rgba(139, 148, 158, 0.2);
+            color: var(--text-secondary);
+        }
+
+        .status-running {
+            background: rgba(88, 166, 255, 0.2);
+            color: var(--accent-blue);
+            animation: statusPulse 1.5s infinite;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .status-done {
+            background: rgba(63, 185, 80, 0.2);
+            color: var(--accent-green);
+        }
+
+        .status-error {
+            background: rgba(248, 81, 73, 0.2);
+            color: var(--accent-red);
+        }
+
+        .agent-body {
+            padding: 16px 20px;
+        }
+
+        /* Logs Section */
+        .logs-section {
+            margin-bottom: 16px;
+        }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .logs-container {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            height: 180px;
+            overflow-y: auto;
+            padding: 12px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .log-entry {
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .log-entry.error {
+            color: var(--accent-red);
+        }
+
+        .log-entry.success {
+            color: var(--accent-green);
+        }
+
+        .log-entry.info {
+            color: var(--accent-blue);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logs-placeholder {
+            color: var(--text-secondary);
+            opacity: 0.5;
+            font-style: italic;
+        }
+
+        /* Code Section */
+        .code-section {
+            display: none;
+        }
+
+        .code-section.visible {
+            display: block;
+        }
+
+        .code-container {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .code-lang {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .code-content {
+            padding: 12px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            max-height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: var(--accent-green);
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        /* NEW: Test Summary Styles */
+        .summary-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 32px;
+        }
+
+        .summary-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .summary-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .completion-indicator {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .completion-indicator.visible {
+            display: flex;
+        }
+
+        .completion-indicator.completed {
+            color: var(--accent-green);
+        }
+
+        .completion-indicator.completed-with-failures {
+            color: var(--accent-yellow);
+        }
+
+        .completion-indicator.failed {
+            color: var(--accent-red);
+        }
+
+        .summary-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .summary-metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .metric-card {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            transition: border-color 0.3s, transform 0.2s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .metric-card.total {
+            border-left: 3px solid var(--accent-blue);
+        }
+
+        .metric-card.passed {
+            border-left: 3px solid var(--accent-green);
+        }
+
+        .metric-card.failed {
+            border-left: 3px solid var(--accent-red);
+        }
+
+        .metric-card.skipped {
+            border-left: 3px solid var(--accent-yellow);
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            transition: color 0.3s;
+        }
+
+        .metric-card.total .metric-value {
+            color: var(--accent-blue);
+        }
+
+        .metric-card.passed .metric-value {
+            color: var(--accent-green);
+        }
+
+        .metric-card.failed .metric-value {
+            color: var(--accent-red);
+        }
+
+        .metric-card.skipped .metric-value {
+            color: var(--accent-yellow);
+        }
+
+        .metric-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* NEW: Report Download Styles */
+        .download-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .download-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn.enabled {
+            background: linear-gradient(135deg, var(--accent-green), #2ea043);
+            border-color: transparent;
+            color: white;
+            cursor: pointer;
+        }
+
+        .download-btn.enabled:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(63, 185, 80, 0.3);
+        }
+
+        .download-btn.enabled:active {
+            transform: translateY(0);
+        }
+
+        .download-icon {
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🤖 AI Test Automation Dashboard</h1>
+            <p>Real-time visualization of AI-driven Playwright test generation and healing</p>
+        </header>
+
+        <section class="control-panel">
+            <div class="input-group">
+                <label for="appUrl">Application URL:</label>
+                <input 
+                    type="url" 
+                    id="appUrl" 
+                    class="url-input" 
+                    placeholder="https://example.com"
+                    autocomplete="url"
+                >
+                <button id="runBtn" class="run-btn">▶ Run AI Tests</button>
+            </div>
+            <div class="connection-status">
+                <span class="status-dot" id="wsStatus"></span>
+                <span id="wsStatusText">Disconnected from server</span>
+            </div>
+        </section>
+
+        <section class="agents-grid">
+            <!-- Planner Agent -->
+            <div class="agent-card" id="planner-card">
+                <div class="agent-header">
+                    <div class="agent-title">
+                        <span class="agent-icon">🧠</span>
+                        <span class="agent-name">Planner Agent</span>
+                    </div>
+                    <span class="agent-status status-waiting" id="planner-status">WAITING</span>
+                </div>
+                <div class="agent-body">
+                    <div class="logs-section">
+                        <div class="section-label">Live Logs</div>
+                        <div class="logs-container" id="planner-logs">
+                            <div class="logs-placeholder">Waiting for execution...</div>
+                        </div>
+                    </div>
+                    <div class="code-section" id="planner-code-section">
+                        <div class="section-label">Generated Plan</div>
+                        <div class="code-container">
+                            <div class="code-header">
+                                <span class="code-lang">Test Plan</span>
+                                <button class="copy-btn" onclick="copyCode('planner')">Copy</button>
+                            </div>
+                            <pre class="code-content" id="planner-code"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Generator Agent -->
+            <div class="agent-card" id="generator-card">
+                <div class="agent-header">
+                    <div class="agent-title">
+                        <span class="agent-icon">✍️</span>
+                        <span class="agent-name">Generator Agent</span>
+                    </div>
+                    <span class="agent-status status-waiting" id="generator-status">WAITING</span>
+                </div>
+                <div class="agent-body">
+                    <div class="logs-section">
+                        <div class="section-label">Live Logs</div>
+                        <div class="logs-container" id="generator-logs">
+                            <div class="logs-placeholder">Waiting for execution...</div>
+                        </div>
+                    </div>
+                    <div class="code-section" id="generator-code-section">
+                        <div class="section-label">Generated Code</div>
+                        <div class="code-container">
+                            <div class="code-header">
+                                <span class="code-lang">JavaScript / Playwright</span>
+                                <button class="copy-btn" onclick="copyCode('generator')">Copy</button>
+                            </div>
+                            <pre class="code-content" id="generator-code"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Healer Agent -->
+            <div class="agent-card" id="healer-card">
+                <div class="agent-header">
+                    <div class="agent-title">
+                        <span class="agent-icon">🩹</span>
+                        <span class="agent-name">Healer Agent</span>
+                    </div>
+                    <span class="agent-status status-waiting" id="healer-status">WAITING</span>
+                </div>
+                <div class="agent-body">
+                    <div class="logs-section">
+                        <div class="section-label">Live Logs</div>
+                        <div class="logs-container" id="healer-logs">
+                            <div class="logs-placeholder">Waiting for execution...</div>
+                        </div>
+                    </div>
+                    <div class="code-section" id="healer-code-section">
+                        <div class="section-label">Fixed Code</div>
+                        <div class="code-container">
+                            <div class="code-header">
+                                <span class="code-lang">JavaScript / Playwright</span>
+                                <button class="copy-btn" onclick="copyCode('healer')">Copy</button>
+                            </div>
+                            <pre class="code-content" id="healer-code"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW: Test Summary -->
+        <section class="summary-section" id="summarySection">
+            <div class="summary-header">
+                <span class="summary-title">📊 Test Execution Summary</span>
+                <div class="completion-indicator" id="completionIndicator">
+                    <span>✅</span>
+                    <span>Test Execution Completed</span>
+                </div>
+            </div>
+            <div class="summary-metrics">
+                <div class="metric-card total">
+                    <div class="metric-value" id="metricTotal">0</div>
+                    <div class="metric-label">Total Tests</div>
+                </div>
+                <div class="metric-card passed">
+                    <div class="metric-value" id="metricPassed">0</div>
+                    <div class="metric-label">Passed</div>
+                </div>
+                <div class="metric-card failed">
+                    <div class="metric-value" id="metricFailed">0</div>
+                    <div class="metric-label">Failed</div>
+                </div>
+                <div class="metric-card skipped">
+                    <div class="metric-value" id="metricSkipped">0</div>
+                    <div class="metric-label">Skipped</div>
+                </div>
+            </div>
+            <!-- NEW: Report Download -->
+            <div class="download-section">
+                <button class="download-btn" id="downloadBtn" disabled>
+                    <span class="download-icon">📥</span>
+                    <span>Download Test Report</span>
+                </button>
+            </div>
+        </section>
+
+        <footer class="footer">
+            AI Test Automation System • Demo Dashboard
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const appUrlInput = document.getElementById('appUrl');
+        const runBtn = document.getElementById('runBtn');
+        const wsStatus = document.getElementById('wsStatus');
+        const wsStatusText = document.getElementById('wsStatusText');
+
+        // Agent elements
+        const agents = ['planner', 'generator', 'healer'];
+        const agentElements = {};
+
+        agents.forEach(agent => {
+            agentElements[agent] = {
+                card: document.getElementById(`${agent}-card`),
+                status: document.getElementById(`${agent}-status`),
+                logs: document.getElementById(`${agent}-logs`),
+                codeSection: document.getElementById(`${agent}-code-section`),
+                code: document.getElementById(`${agent}-code`)
+            };
+        });
+
+        // NEW: Summary DOM Elements
+        const metricTotal = document.getElementById('metricTotal');
+        const metricPassed = document.getElementById('metricPassed');
+        const metricFailed = document.getElementById('metricFailed');
+        const metricSkipped = document.getElementById('metricSkipped');
+        const completionIndicator = document.getElementById('completionIndicator');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        // Persistent execution summary state
+        const EXECUTION_STATUS = {
+            IDLE: 'IDLE',
+            RUNNING: 'RUNNING',
+            COMPLETED: 'COMPLETED',
+            COMPLETED_WITH_FAILURES: 'COMPLETED_WITH_FAILURES',
+            FAILED: 'FAILED',
+        };
+
+        const executionSummary = {
+            total: 0,
+            passed: 0,
+            failed: 0,
+            skipped: 0,
+            status: EXECUTION_STATUS.IDLE,
+        };
+let executionStarted = false;
+
+        // WebSocket connection
+        let ws = null;
+        let isRunning = false;
+        let summaryReceived = false; // NEW: Track if summary has been received
+
+        // Initialize WebSocket connection
+        function connectWebSocket() {
+            ws = new WebSocket('ws://localhost:3000/logs');
+
+            ws.onopen = () => {
+                wsStatus.classList.add('connected');
+                wsStatusText.textContent = 'Connected to server';
+            };
+
+            ws.onclose = () => {
+                wsStatus.classList.remove('connected');
+                wsStatusText.textContent = 'Disconnected from server';
+                
+                // Attempt to reconnect after 3 seconds
+                setTimeout(connectWebSocket, 3000);
+            };
+
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+                wsStatus.classList.remove('connected');
+                wsStatusText.textContent = 'Connection error';
+            };
+
+            ws.onmessage = (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+                    handleWebSocketMessage(data);
+                } catch (e) {
+                    console.error('Failed to parse WebSocket message:', e);
+                }
+            };
+        }
+
+        // Handle incoming WebSocket messages
+        function handleWebSocketMessage(data) {
+            const { agent, type, message } = data;
+
+            // NEW: Handle summary message type (no agent required)
+            if (type === 'summary' && data.data) {
+                updateSummary(data.data);
+                return;
+            }
+
+            if (!agents.includes(agent)) {
+                console.warn('Unknown agent:', agent);
+                return;
+            }
+
+            const elements = agentElements[agent];
+
+            switch (type) {
+                case 'status':
+                    updateAgentStatus(agent, message);
+                    break;
+
+                case 'log':
+                    appendLog(agent, message);
+                    break;
+
+                case 'code':
+                    showCode(agent, message);
+                    break;
+
+                case 'error':
+                    appendLog(agent, message, 'error');
+                    updateAgentStatus(agent, 'ERROR');
+                    break;
+
+                default:
+                    console.warn('Unknown message type:', type);
+            }
+        }
+
+        // Decide status from counts according to business rules
+        function decideStatusFromCounts(passed, failed, skipped) {
+            const safePassed = typeof passed === 'number' ? passed : 0;
+            const safeFailed = typeof failed === 'number' ? failed : 0;
+            const safeSkipped = typeof skipped === 'number' ? skipped : 0;
+
+            const total = safePassed + safeFailed + safeSkipped;
+
+            if (total === 0) {
+                return EXECUTION_STATUS.FAILED;
+            } else if (safeFailed > 0) {
+                return EXECUTION_STATUS.COMPLETED_WITH_FAILURES;
+            } else {
+                return EXECUTION_STATUS.COMPLETED;
+            }
+        }
+
+        // NEW: Update summary metrics
+        function updateSummary(data) {
+            const { total, passed, failed, skipped } = data;
+
+            // Persist latest known summary
+            executionSummary.passed = typeof passed === 'number' ? passed : executionSummary.passed;
+            executionSummary.failed = typeof failed === 'number' ? failed : executionSummary.failed;
+            executionSummary.skipped = typeof skipped === 'number' ? skipped : executionSummary.skipped;
+
+            const safePassed = typeof executionSummary.passed === 'number' ? executionSummary.passed : 0;
+            const safeFailed = typeof executionSummary.failed === 'number' ? executionSummary.failed : 0;
+            const safeSkipped = typeof executionSummary.skipped === 'number' ? executionSummary.skipped : 0;
+
+            executionSummary.total = typeof total === 'number' ? total : safePassed + safeFailed + safeSkipped;
+
+            // Derive final status strictly from counts
+            executionSummary.status = decideStatusFromCounts(executionSummary.passed, executionSummary.failed, executionSummary.skipped);
+
+            // Apply to UI
+            renderExecutionSummary();
+
+            // Mark summary as received and enable download
+            summaryReceived = true;
+            enableDownload();
+        }
+
+        // NEW: Animate metric value change
+        function animateMetric(element, newValue) {
+            const currentValue = parseInt(element.textContent) || 0;
+            const duration = 500;
+            const steps = 20;
+            const increment = (newValue - currentValue) / steps;
+            let step = 0;
+
+            const interval = setInterval(() => {
+                step++;
+                if (step >= steps) {
+                    element.textContent = newValue;
+                    clearInterval(interval);
+                } else {
+                    element.textContent = Math.round(currentValue + increment * step);
+                }
+            }, duration / steps);
+        }
+
+        // NEW: Show completion indicator
+        function showCompletionIndicator() {
+            completionIndicator.classList.add('visible');
+        }
+
+        // NEW: Hide completion indicator
+        function hideCompletionIndicator() {
+            completionIndicator.classList.remove('visible');
+        }
+
+        // NEW: Enable download button
+        function enableDownload() {
+            downloadBtn.disabled = false;
+            downloadBtn.classList.add('enabled');
+        }
+
+        // NEW: Disable download button
+        function disableDownload() {
+            downloadBtn.disabled = true;
+            downloadBtn.classList.remove('enabled');
+        }
+
+        // Render execution summary (metrics + final status)
+        function renderExecutionSummary() {
+            // Always keep summary metrics visible; only animate when values change
+            const safePassed = typeof executionSummary.passed === 'number' ? executionSummary.passed : 0;
+            const safeFailed = typeof executionSummary.failed === 'number' ? executionSummary.failed : 0;
+            const safeSkipped = typeof executionSummary.skipped === 'number' ? executionSummary.skipped : 0;
+            const safeTotal = typeof executionSummary.total === 'number' ? executionSummary.total : safePassed + safeFailed + safeSkipped;
+
+            animateMetric(metricTotal, safeTotal);
+            animateMetric(metricPassed, safePassed);
+            animateMetric(metricFailed, safeFailed);
+            animateMetric(metricSkipped, safeSkipped);
+
+            // Update final status indicator
+            const [iconEl, textEl] = completionIndicator.children;
+
+            // Reset indicator classes
+            completionIndicator.classList.remove('completed', 'completed-with-failures', 'failed');
+
+            switch (executionSummary.status) {
+                case EXECUTION_STATUS.COMPLETED:
+                    iconEl.textContent = '✅';
+                    textEl.textContent = 'COMPLETED (all tests passed)';
+                    completionIndicator.classList.add('completed');
+                    break;
+                case EXECUTION_STATUS.COMPLETED_WITH_FAILURES:
+                    iconEl.textContent = '⚠️';
+                    textEl.textContent = 'COMPLETED WITH FAILURES (some tests failed after healing)';
+                    completionIndicator.classList.add('completed-with-failures');
+                    break;
+                case EXECUTION_STATUS.FAILED:
+                    iconEl.textContent = '❌';
+                    textEl.textContent = 'EXECUTION FAILED (tests could not be executed)';
+                    completionIndicator.classList.add('failed');
+                    break;
+                case EXECUTION_STATUS.RUNNING:
+                    iconEl.textContent = '⏳';
+                    textEl.textContent = 'RUNNING';
+                    break;
+                default:
+                    iconEl.textContent = '';
+                    textEl.textContent = '';
+            }
+
+            showCompletionIndicator();
+        }
+
+        // NEW: Download report
+        async function downloadReport() {
+            if (!summaryReceived) return;
+
+            try {
+                const response = await fetch('http://localhost:3000/download-report', {
+                    method: 'GET'
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                // Get filename from Content-Disposition header or use default
+                const contentDisposition = response.headers.get('Content-Disposition');
+                let filename = 'test-report';
+                if (contentDisposition) {
+                    const match = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                    if (match && match[1]) {
+                        filename = match[1].replace(/['"]/g, '');
+                    }
+                }
+
+                // Get content type to determine extension if needed
+                const contentType = response.headers.get('Content-Type') || '';
+                if (!filename.includes('.')) {
+                    if (contentType.includes('html')) filename += '.html';
+                    else if (contentType.includes('json')) filename += '.json';
+                    else if (contentType.includes('zip')) filename += '.zip';
+                }
+
+                // Download the file
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+
+            } catch (error) {
+                console.error('Failed to download report:', error);
+                alert('Failed to download report: ' + error.message);
+            }
+        }
+
+        // Update agent status
+        function updateAgentStatus(agent, status) {
+		if (status === 'RUNNING') {
+  executionStarted = true;
+}
+
+            const elements = agentElements[agent];
+            const statusEl = elements.status;
+            const cardEl = elements.card;
+
+            // Remove all status classes
+            statusEl.className = 'agent-status';
+            cardEl.classList.remove('active', 'error', 'done');
+
+            // Normalize status
+            const normalizedStatus = status.toUpperCase();
+            statusEl.textContent = normalizedStatus;
+
+            // Add appropriate class
+            switch (normalizedStatus) {
+                case 'RUNNING':
+                    statusEl.classList.add('status-running');
+                    cardEl.classList.add('active');
+                    break;
+                case 'DONE':
+                    statusEl.classList.add('status-done');
+                    cardEl.classList.add('done');
+                    break;
+                case 'ERROR':
+                    statusEl.classList.add('status-error');
+                    cardEl.classList.add('error');
+                    break;
+                default:
+                    statusEl.classList.add('status-waiting');
+            }
+
+            // Check if all agents are done or error
+            checkCompletion();
+        }
+
+        // Append log entry
+        function appendLog(agent, message, type = 'info') {
+            const logsContainer = agentElements[agent].logs;
+
+            // Remove placeholder if exists
+            const placeholder = logsContainer.querySelector('.logs-placeholder');
+            if (placeholder) {
+                placeholder.remove();
+            }
+
+            // Create log entry
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${type}`;
+            logEntry.textContent = `> ${message}`;
+
+            logsContainer.appendChild(logEntry);
+
+            // Auto-scroll to bottom
+            logsContainer.scrollTop = logsContainer.scrollHeight;
+        }
+
+        // Show generated code
+        function showCode(agent, code) {
+            const elements = agentElements[agent];
+            elements.code.textContent = code;
+            elements.codeSection.classList.add('visible');
+        }
+
+        // Copy code to clipboard
+        function copyCode(agent) {
+            const code = agentElements[agent].code.textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 1500);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+            });
+        }
+
+        // Reset all agent states
+        function resetAgents() {
+            agents.forEach(agent => {
+                const elements = agentElements[agent];
+
+                // Reset status
+                elements.status.className = 'agent-status status-waiting';
+                elements.status.textContent = 'WAITING';
+                elements.card.classList.remove('active', 'error', 'done');
+
+                // Clear logs
+                elements.logs.innerHTML = '<div class="logs-placeholder">Waiting for execution...</div>';
+
+                // Hide and clear code
+                elements.codeSection.classList.remove('visible');
+                elements.code.textContent = '';
+            });
+
+            // NEW: Reset summary state
+            resetSummary();
+        }
+
+        // NEW: Reset summary metrics and state
+        function resetSummary() {
+            // Only reset counters when a new run starts
+			
+            executionSummary.total = 0;
+            executionSummary.passed = 0;
+            executionSummary.failed = 0;
+            executionSummary.skipped = 0;
+            executionSummary.status = EXECUTION_STATUS.RUNNING;
+executionStarted = false;
+
+            summaryReceived = false;
+            disableDownload();
+
+            // Reflect the "running" state immediately so users see progress
+            renderExecutionSummary();
+        }
+
+        // Check if all agents completed
+        function checkCompletion() {
+            const allDone = agents.every(agent => {
+                const status = agentElements[agent].status.textContent;
+                return status === 'DONE' || status === 'ERROR';
+            });
+
+            if (allDone && isRunning) {
+                isRunning = false;
+                runBtn.disabled = false;
+                runBtn.textContent = '▶ Run AI Tests';
+
+                // If no summary was received from backend, decide final state based on counts
+                if (!summaryReceived) {
+  if (executionStarted) {
+    executionSummary.status =
+      executionSummary.failed > 0
+        ? EXECUTION_STATUS.COMPLETED_WITH_FAILURES
+        : EXECUTION_STATUS.COMPLETED;
+  } else {
+    executionSummary.status = EXECUTION_STATUS.FAILED;
+  }
+
+  renderExecutionSummary();
+}
+
+            }
+        }
+
+        // Trigger test execution
+        async function runTests() {
+            const url = appUrlInput.value.trim();
+
+            if (!url) {
+                alert('Please enter an application URL');
+                appUrlInput.focus();
+                return;
+            }
+
+            // Validate URL format
+            try {
+                new URL(url);
+            } catch (e) {
+                alert('Please enter a valid URL');
+                appUrlInput.focus();
+                return;
+            }
+
+            // Reset UI
+            resetAgents();
+
+            // Update button state
+            isRunning = true;
+            runBtn.disabled = true;
+            runBtn.textContent = '⏳ Running...';
+
+            try {
+                const response = await fetch('http://localhost:3000/run-tests', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ url })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                console.log('Test execution started:', result);
+
+            } catch (error) {
+                console.error('Failed to start tests:', error);
+
+                // Show error in all agents
+                agents.forEach(agent => {
+                    appendLog(agent, `Failed to connect to backend: ${error.message}`, 'error');
+                    updateAgentStatus(agent, 'ERROR');
+                });
+
+                isRunning = false;
+                runBtn.disabled = false;
+                runBtn.textContent = '▶ Run AI Tests';
+
+                // Reflect execution failure in summary even if backend is unreachable.
+                // Status is derived strictly from counts (which are all zero here).
+                executionSummary.status = decideStatusFromCounts(
+                    executionSummary.passed,
+                    executionSummary.failed,
+                    executionSummary.skipped
+                );
+                renderExecutionSummary();
+            }
+        }
+
+        // Event listeners
+        runBtn.addEventListener('click', runTests);
+
+        appUrlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !isRunning) {
+                runTests();
+            }
+        });
+
+        // NEW: Download button event listener
+        downloadBtn.addEventListener('click', downloadReport);
+
+        // Initialize WebSocket connection on page load
+        connectWebSocket();
+    </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "ai-test-backend",
+  "version": "1.0.0",
+  "description": "Simple AI-driven Playwright test automation backend",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "playwright test",
+    "install:browsers": "playwright install"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0",
+    "@playwright/test": "^1.42.0",
+    "cors": "^2.8.6",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "playwright": "^1.42.0",
+    "ws": "^8.16.0"
+  }
+}
